@@ -1,10 +1,11 @@
-SELECT * 
-FROM flourmills_sales
-WHERE product_category = (
-    SELECT product_category
+SELECT 
+    month,
+    monthly_sales
+FROM (
+    SELECT 
+        EXTRACT(MONTH FROM sale_date) AS month,
+        SUM(total_amount) AS monthly_sales
     FROM flourmills_sales
-    GROUP BY product_category
-    ORDER BY SUM(total_amount) DESC
-    LIMIT 1
-)
-ORDER BY sales_id ASC;
+    GROUP BY EXTRACT(MONTH FROM sale_date)
+) AS monthly_summary
+ORDER BY monthly_sales DESC;
