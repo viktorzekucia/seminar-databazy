@@ -1,5 +1,7 @@
-CREATE DATABASE retail;
-CREATE TABLE retail_sales (
+SET datestyle = 'ISO, DMY';
+DROP TABLE IF EXISTS orders;
+CREATE TABLE orders (
+    order_id INTEGER NULL,
     invoice_no VARCHAR(20),
     stock_code VARCHAR(50),
     description TEXT,
@@ -9,3 +11,4 @@ CREATE TABLE retail_sales (
     customer_id INTEGER,
     country VARCHAR(100)
 );
+SELECT * FROM orders LIMIT 10;
