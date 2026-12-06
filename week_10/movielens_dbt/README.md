@@ -1,27 +1,26 @@
 # MovieLens dbt – Week 10
 
-Projekt pre PostgreSQL. Staging číta sedem tabuliek zo schémy `bronze`, marts tvoria štyri dimenzie a tabuľku hodnotení, reporting počíta počet a priemer hodnotení po filmoch.
+## Vstupné dáta a PostgreSQL
 
-## Spustenie v PowerShelli
-
-1. V PostgreSQL priprav databázu s tabuľkami `bronze` z Week 9. Ak už sú naplnené, použi existujúce dáta. Ak začínaš od nuly, vytvor databázu `movielens_elt`, skopíruj CSV z `week_6/MovieLens` do priečinka `data` a z jeho nadradeného priečinka spusti `psql -U postgres -d movielens_elt -f load_bronze.sql`. Loader používaj na novej databáze.
-2. V priečinku s týmto README nainštaluj adaptér príkazom `python -m pip install dbt-postgres`.
-3. Skopíruj `profiles.example.yml` ako `profiles.yml` do priečinka projektu. Uprav používateľa, port a názov databázy podľa svojho PostgreSQL. Používateľ musí vedieť čítať `bronze` a vytvárať cieľové schémy.
-4. Spusti:
+Ak už máš naplnenú schému `bronze` v databáze `movielens_elt`, preskoč vytvorenie databázy aj import. Na novej inštalácii spusti z tohto priečinka:
 
 ```powershell
-$env:MOVIELENS_DB_PASSWORD = Read-Host "Heslo PostgreSQL"
+psql -U postgres -d postgres -f 00_create_database.sql
+psql -U postgres -d movielens_elt -f load_bronze.sql
+```
+
+Loader číta sedem priložených CSV z priečinka `data`. Nespúšťaj ho opakovane nad už importovanými dátami, pridal by duplicitné riadky.
+
+## Spustenie dbt
+
+Vytvor lokálny `profiles.yml` z `profiles.example.yml` a uprav údaje pripojenia. Ak nemáš dbt, nainštaluj ho do vlastného Python prostredia cez `python -m pip install dbt-postgres`. V PowerShelli spusti:
+
+```powershell
+$env:MOVIELENS_DB_PASSWORD = Read-Host "Heslo PostgreSQL" -MaskInput
 dbt debug --profiles-dir .
 dbt build --profiles-dir .
 ```
 
-dbt v tomto profile pridá k názvom schém prefix `movielens_`. Výsledok si môžeš pozrieť v PostgreSQL:
+Pri použití virtuálneho prostredia môžeš namiesto `dbt` zadať `.\.venv\Scripts\dbt.exe`.
 
-```sql
-SELECT *
-FROM movielens_reporting.rpt_movie_ratings
-ORDER BY rating_count DESC, movie_id
-LIMIT 10;
-```
-
-`fact_rating` má jeden riadok na hodnotenie. `rating_count` je celkový počet hodnotení daného filmu, opakovaný pri každom hodnotení. Report počíta riadky cez `COUNT(*)`. Hodnotenie 4 z 5 predstavuje 80 %. Kľúče `date_id` a `time_id` používajú vo fakte aj v dimenziách rovnaké formáty YYYYMMDD a HHMMSS.
+Reporty sú v schéme `movielens_reporting`. Grafy a text na odovzdanie sú o úroveň vyššie.
